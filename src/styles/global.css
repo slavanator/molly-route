@@ -141,11 +141,6 @@ section.block{padding:clamp(24px,4vw,56px) 0}
 .worldmap .names text.v{opacity:1;stroke-width:1.5px}
 
 /* ====== THEMES ====== (Gel = default, see :root) */
-:root[data-theme=coffee]{--paper:#6b4a36;--ink:#fbf0df;--mute:#d9bfa3;--line:rgba(251,240,223,.55);--line2:rgba(251,240,223,.2);--soft:#7a5640;--card:#f4e8d6;--map:#7a5640;--c-solo:#d3b8ff;--c-group:#9cc4ff;--c-res:#8fe6b8;--font:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif;--invert:1}
-:root[data-theme=coffee] .brand img{filter:invert(1)}
-:root[data-theme=coffee] .card .ph img,:root[data-theme=coffee] .work .big img{mix-blend-mode:multiply}
-:root[data-theme=coffee] .book-3d img{filter:drop-shadow(14px 18px 16px rgba(0,0,0,.55))}
-:root[data-theme=coffee] .hero-photo img{filter:grayscale(1) sepia(.35)}
 
 /* ====== bulb switch ====== */
 .bulb{position:fixed;right:clamp(12px,2vw,24px);bottom:clamp(12px,2vw,24px);z-index:50;width:25px;height:25px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 3px 8px rgba(0,0,0,.14);transition:transform .25s,background .35s}
@@ -156,34 +151,10 @@ section.block{padding:clamp(24px,4vw,56px) 0}
 .bulb .ray{opacity:.0;transition:opacity .3s}.bulb:hover .ray,.bulb.pulse .ray{opacity:1}
 .bulb-name{position:fixed;right:clamp(12px,2vw,24px);bottom:calc(clamp(12px,2vw,24px) + 33px);z-index:50;font:600 22px/1 "Caveat","Bradley Hand",cursive;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:4px 14px 6px;border-radius:12px;opacity:0;transform:translateY(6px) rotate(-3deg);transition:opacity .25s,transform .25s;pointer-events:none}
 .bulb-name.on{opacity:1;transform:translateY(0) rotate(-3deg)}
-:root[data-theme=coffee] .bulb{--bulbfill:#d9a877}
 :root:not([data-theme]) .bulb,:root[data-theme=gel] .bulb{--bulbfill:#fff}
 .brand img{mix-blend-mode:multiply}
-:root[data-theme=coffee] .brand img{filter:invert(1);mix-blend-mode:screen}
 
-/* ====== Blueprint: белые линии на синем чертеже ====== */
-:root[data-theme=blueprint]{--paper:#103a86;--ink:#e8f1ff;--mute:#9db9e6;--line:rgba(232,241,255,.6);--line2:rgba(232,241,255,.2);--soft:#0c3074;--card:#e6efff;--map:#0b2e6e;--c-solo:#ffd166;--c-group:#7fd8ff;--c-res:#9ef0b0;--font:"IBM Plex Mono","SF Mono",Menlo,Consolas,monospace}
-:root[data-theme=blueprint] body{font-size:16px;background-image:linear-gradient(rgba(232,241,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(232,241,255,.07) 1px,transparent 1px),linear-gradient(rgba(232,241,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(232,241,255,.05) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
-:root[data-theme=blueprint] .brand img{filter:invert(1);mix-blend-mode:screen}
-:root[data-theme=blueprint] h1,:root[data-theme=blueprint] h2{font-weight:600;letter-spacing:-.02em}
-:root[data-theme=blueprint] .card .ph,:root[data-theme=blueprint] .work .big{outline:1px dashed rgba(16,58,134,.45);outline-offset:-8px}
-:root[data-theme=blueprint] .hero-photo img{filter:grayscale(1) contrast(1.05) brightness(.95)}
-:root[data-theme=blueprint] .book-3d img{filter:drop-shadow(10px 14px 14px rgba(0,10,40,.55))}
-:root[data-theme=blueprint] .bulb{--bulbfill:#8cc4ff}
 
-/* ====== Risograph: две краски и розовый сдвиг ====== */
-:root[data-theme=riso]{--paper:#fbf5e8;--ink:#1c2a9c;--mute:#6a72c4;--line:#1c2a9c;--line2:#e4dcc4;--soft:#ffe4f1;--card:#fffaf0;--map:#fff7e6;--c-solo:#ff3fa4;--c-group:#0078bf;--c-res:#ffc400;--font:"Avenir Next","Helvetica Neue",Helvetica,Arial,sans-serif}
-:root[data-theme=riso] body{background-image:radial-gradient(rgba(255,63,164,.16) 1.1px,transparent 1.3px);background-size:9px 9px}
-:root[data-theme=riso] h1,:root[data-theme=riso] h2{text-shadow:2px 2px 0 rgba(255,63,164,.6)}
-:root[data-theme=riso] .btn{background:#ff3fa4;border-color:#ff3fa4;color:#fff}
-:root[data-theme=riso] .btn:hover{background:var(--paper);color:#ff3fa4}
-:root[data-theme=riso] .cta{background:#1c2a9c}
-:root[data-theme=riso] .cta .btn{background:#ffc400;border-color:#ffc400;color:#1c2a9c}
-:root[data-theme=riso] .card .ph img,:root[data-theme=riso] .work .big img{filter:contrast(1.05)}
-:root[data-theme=riso] .hero-photo img{filter:grayscale(1) contrast(1.1);box-shadow:5px 5px 0 #ff3fa4}
-:root[data-theme=riso] .book{box-shadow:6px 6px 0 #ffc400}
-:root[data-theme=riso] .worldmap .land path.v{stroke:#1c2a9c}
-:root[data-theme=riso] .bulb{--bulbfill:#ffe45c}
 
 /* ====== Shop: белая витрина, тёмные плитки, пилюли, Jost ====== */
 :root[data-theme=shop]{--paper:#fff;--ink:#111;--mute:#8a8a8a;--line:#e4e4e2;--line2:#efefed;--soft:#f4f4f2;--card:#f3f3f1;--map:#f3f3f1;--font:"Jost","Helvetica Neue",Arial,sans-serif;--c-solo:#7a4fd1;--c-group:#2f74d0;--c-res:#2e9b6b}

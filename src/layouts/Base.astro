@@ -26,7 +26,7 @@ const alt = (l: Lang) => new URL(switchPath(l, pathname), site.url).href;
 const nav = [['archive', '/archive/'], ['route', '/route/'], ['about', '/about/'], ['contact', '/contact/']] as const;
 ---
 <!doctype html>
-<html lang={lang === 'uk' ? 'uk' : 'en'}>
+<html lang={lang === 'uk' ? 'uk' : 'en'} data-theme="shop">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -44,7 +44,7 @@ const nav = [['archive', '/archive/'], ['route', '/route/'], ['about', '/about/'
   <meta property="og:locale" content={lang === 'uk' ? 'uk_UA' : 'en_US'} />
   {image && <meta property="og:image" content={new URL(image, site.url).href} />}
   <link rel="icon" href={import.meta.env.BASE_URL + 'favicon.png'} />
-  <script is:inline>try{var t=localStorage.getItem("mr-theme");if(t&&t!=="paper")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script is:inline>try{var t=localStorage.getItem("mr-theme");if(t&&["gel","shop"].indexOf(t)>-1)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip</a>
