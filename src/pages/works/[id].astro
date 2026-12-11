@@ -1,0 +1,9 @@
+---
+import V from '../../views/WorkView.astro';
+import { getCollection } from 'astro:content';
+export async function getStaticPaths() {
+  return (await getCollection('works', w => !w.data.draft)).map(work => ({ params: { id: work.id }, props: { work } }));
+}
+const { work } = Astro.props;
+---
+<V lang="uk" work={work} />

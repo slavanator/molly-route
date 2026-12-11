@@ -1,0 +1,45 @@
+---
+import { type Lang } from '../i18n/ui';
+const { lang } = Astro.props as { lang: Lang };
+const label = lang === 'uk' ? 'Змінити стиль сайту' : 'Change site style';
+---
+<button class="bulb" id="bulb" type="button" aria-label={label} title={label}>
+  <svg viewBox="0 0 48 64" aria-hidden="true">
+    <defs>
+      <filter id="bulbpen" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="8" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2"/>
+      </filter>
+    </defs>
+    <g filter="url(#bulbpen)">
+      <path class="glass ln" d="M24 4C14.5 4 8 11 8 20c0 6 3 10 6 14 2 2.6 3 5 3 8.5h14c0-3.5 1-5.9 3-8.5 3-4 6-8 6-14C40 11 33.5 4 24 4Z"/>
+      <path class="ln" d="M18.5 31l5.5-8 5.5 8"/>
+      <path class="ln" d="M17 47h14M18.5 52h11M21 57h6"/>
+      <g class="ray">
+        <path class="ln" d="M24 -3v-4M5 6l-3-3M43 6l3-3M-1 20h-4M49 20h4"/>
+      </g>
+    </g>
+  </svg>
+</button>
+<div class="bulb-name" id="bulbName" aria-live="polite"></div>
+<script>
+  const themes = [
+    { id: 'gel', name: 'Gel' },
+    { id: 'shop', name: 'Shop' },
+    { id: 'coffee', name: 'Coffee' },
+    { id: 'blueprint', name: 'Blueprint' },
+    { id: 'riso', name: 'Risograph' },
+  ];
+  const root = document.documentElement;
+  const btn = document.getElementById('bulb')!;
+  const tag = document.getElementById('bulbName')!;
+  let timer: number | undefined;
+  btn.addEventListener('click', () => {
+    const cur = themes.findIndex(t => t.id === (root.dataset.theme || 'gel'));
+    const next = themes[(cur + 1) % themes.length];
+    root.dataset.theme = next.id;
+    try { localStorage.setItem('mr-theme', next.id); } catch {}
+    tag.textContent = next.name; tag.classList.add('on'); btn.classList.add('pulse');
+    clearTimeout(timer); timer = window.setTimeout(() => { tag.classList.remove('on'); btn.classList.remove('pulse'); }, 1500);
+  });
+</script>

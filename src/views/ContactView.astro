@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, type Lang } from '../i18n/ui';
+import { site } from '../config';
+const { lang } = Astro.props as { lang: Lang }; const ui = t(lang);
+---
+<Base lang={lang} title={ui.contact.title} active="contact">
+  <div class="wrap" style="padding:clamp(28px,5vw,64px) var(--pad) 80px">
+    <h1 class="page">{ui.contact.title}</h1>
+    <p style="max-width:36em">{ui.contact.intro}</p>
+    <div class="contact-list">
+      {site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <p><small>{ui.contact.soon}</small></p>}
+      <a href={site.instagram} target="_blank" rel="noopener">Instagram ↗</a>
+      <a href={site.saatchi} target="_blank" rel="noopener">{ui.contact.shop} ↗</a>
+      <a href={site.facebook} target="_blank" rel="noopener">Facebook ↗</a>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Cta from '../components/Cta.astro';
+import { getCollection } from 'astro:content';
+import { book } from '../config';
+import { series, projects } from '../data/series';
+import { Image } from 'astro:assets';
+import cover from '../assets/book/cover.png';
+import portrait from '../assets/site/portrait.jpg';
+import { t, url, type Lang } from '../i18n/ui';
+const { lang } = Astro.props as { lang: Lang }; const ui = t(lang);
+const all = (await getCollection('works', w => !w.data.draft)).sort((a, b) => (b.data.added?.getTime() ?? 0) - (a.data.added?.getTime() ?? 0) || a.id.localeCompare(b.id));
+const collections = series.map(c => {
+  const items = all.filter(w => w.data.series?.en === c.title.en);
+  return { ...c, items, count: items.length };
+}).filter(c => c.count);
+const latest = all.filter(w => w.data.featured).slice(0, 8);
+---
+<Base lang={lang}>
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <div class="kicker">{ui.home.heroKicker}</div>
+        <h1><span class="scribble">{ui.home.heroTitle}</span></h1>
+        <p class="lead">{ui.home.heroText}</p>
+      </div>
+      <div class="hero-aside">
+      <a class="hero-photo" href={url(lang, '/about/')} aria-label={ui.about.title}>
+        <Image src={portrait} width={560} height={560} alt={ui.about.portraitAlt} />
+        <span>Molly Route · {lang === 'uk' ? 'Київ' : 'Kyiv'}</span>
+      </a>
+        <figure class="intro">
+          <svg class="pen" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7 L18 3.2 L22 3.2 L112 4.4 Q118 4.6 118 7 Q118 9.4 112 9.6 L22 10.8 L18 10.8 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2 7 L9 5.4 L9 8.6 Z" fill="currentColor"/><path d="M26 4v6M30 4v6" stroke="currentColor" stroke-width="1.2"/><path d="M104 4.5v5" stroke="currentColor" stroke-width="2.4"/></svg>
+          <blockquote>{ui.about.intro}</blockquote>
+          <cite>— Molly Route</cite>
+        </figure>
+      </div>
+    </section>
+    <section class="book">
+      <a class="book-3d" href={book.url} target="_blank" rel="noopener" aria-label={book.title[lang]}>
+        <Image src={cover} width={480} alt={`${book.title[lang]} — ${book.author}`} />
+      </a>
+      <div class="book-info">
+        <div class="kicker">{ui.home.bookTitle} · {ui.home.bookMeta}</div>
+        <h2>«{book.title[lang]}»</h2>
+        <p>{book.author} · {ui.home.bookText}</p>
+        <a class="btn" href={book.url} target="_blank" rel="noopener">{ui.home.bookBuy} ↗</a>
+      </div>
+    </section>
+    <section class="block">
+      <div class="sec-head"><h2>{ui.home.latest}</h2><a class="more" href={url(lang, '/archive/')}>{ui.home.allWorks} →</a></div>
+      <div class="grid strip">{latest.map(w => <WorkCard work={w} lang={lang} />)}</div>
+    </section>
+    <section class="block collections">
+      <div class="sec-head"><h2>{ui.home.collections}</h2><span class="more" style="text-transform:none;letter-spacing:0">{ui.home.collectionsText}</span></div>
+      <div class="micro">
+        {collections.map(c => (
+          <a class="mtile" href={url(lang, '/archive/') + '?series=' + encodeURIComponent(c.title[lang])}>
+            <span class="mthumbs">{c.items.slice(0, 3).map(w => <span class="mt"><Image src={w.data.image} width={120} height={120} alt="" loading="lazy" /></span>)}</span>
+            <span class="mname">{c.title[lang]}</span>
+            <span class="mcount">{c.count} {ui.home.works}</span>
+          </a>
+        ))}
+        {projects.map(p => (
+          <a class="mtile ext" href={p.url} target="_blank" rel="noopener">
+            <span class="mthumbs"><svg class="paw" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="11" cy="21" rx="4.6" ry="6.2" transform="rotate(-18 11 21)"/><ellipse cx="20" cy="12" rx="4.6" ry="6.4" transform="rotate(-6 20 12)"/><ellipse cx="31" cy="12" rx="4.6" ry="6.4" transform="rotate(6 31 12)"/><ellipse cx="39" cy="21" rx="4.6" ry="6.2" transform="rotate(18 39 21)"/><path d="M24 24c-7 0-13 6-13 12 0 4 3 6 7 6 2.5 0 4-1 6-1s3.500 1 6 1c4 0 7-2 7-6 0-6-6-12-13-12Z"/></svg></span>
+            <span class="mname">{p.title[lang]} ↗</span>
+            <span class="mcount">{p.note[lang]}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+    <section class="block">
+      <div class="sec-head"><h2>{ui.home.routeTitle}</h2><a class="more" href={url(lang, '/route/')}>{ui.home.routeLink} →</a></div>
+      <p style="max-width:36em">{ui.home.routeText}</p>
+    </section>
+  </div>
+  <Cta lang={lang} />
+</Base>

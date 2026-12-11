@@ -1,0 +1,92 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import logo from '../assets/site/logo.png';
+import { t, url, switchPath, type Lang } from '../i18n/ui';
+import { site } from '../config';
+import ThemeBulb from '../components/ThemeBulb.astro';
+import '@fontsource/caveat/cyrillic-600.css';
+import '@fontsource/caveat/latin-600.css';
+import '@fontsource/jost/latin-400.css';
+import '@fontsource/jost/cyrillic-400.css';
+import '@fontsource/jost/latin-600.css';
+import '@fontsource/jost/cyrillic-600.css';
+interface Props { lang: Lang; title?: string; description?: string; image?: string; active?: string }
+const { lang, title, description, image, active } = Astro.props;
+const ui = t(lang);
+const pathname = Astro.url.pathname;
+const full = title ? `${title} — ${site.name}` : `${site.name} — ${ui.tagline}`;
+// Временный вход по коду (только если сборка с GATE_CODE). Код хранится как SHA-256, не открытым текстом.
+import { createHash } from 'node:crypto';
+const gateCode = process.env.GATE_CODE || '';
+const gateHash = gateCode ? createHash('sha256').update('mollyroute:' + gateCode).digest('hex') : '';
+const desc = description ?? ui.tagline + '. ' + (lang === 'uk' ? 'Художниця з Києва.' : 'Artist from Kyiv.');
+const canonical = new URL(pathname, site.url).href;
+const alt = (l: Lang) => new URL(switchPath(l, pathname), site.url).href;
+const nav = [['archive', '/archive/'], ['route', '/route/'], ['about', '/about/'], ['contact', '/contact/']] as const;
+---
+<!doctype html>
+<html lang={lang === 'uk' ? 'uk' : 'en'}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{full}</title>
+  <meta name="description" content={desc} />
+  {gateHash && <meta name="robots" content="noindex,nofollow" />}
+  {gateHash && <script is:inline define:vars={{ gateHash }}>try{if(localStorage.getItem("mr-gate")!==gateHash)document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>}
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang="uk" href={alt('uk')} />
+  <link rel="alternate" hreflang="en" href={alt('en')} />
+  <link rel="alternate" hreflang="x-default" href={alt('uk')} />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={desc} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content={lang === 'uk' ? 'uk_UA' : 'en_US'} />
+  {image && <meta property="og:image" content={new URL(image, site.url).href} />}
+  <link rel="icon" href={import.meta.env.BASE_URL + 'favicon.png'} />
+  <script is:inline>try{var t=localStorage.getItem("mr-theme");if(t&&t!=="paper")document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip</a>
+  <header class="top"><div class="wrap">
+    <a class="brand" href={url(lang, '/')}><Image src={logo} width={92} height={92} alt="" /> Molly Route</a>
+    <nav class="main" aria-label="Main">
+      {nav.map(([k, p]) => <a href={url(lang, p)} aria-current={active === k ? 'page' : undefined}>{ui.nav[k]}</a>)}
+      <span class="lang" aria-label="Language">
+        <a href={switchPath('uk', pathname)} hreflang="uk" aria-current={lang === 'uk' ? 'true' : undefined}>UA</a><i aria-hidden="true">/</i>
+        <a href={switchPath('en', pathname)} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+      </span>
+    </nav>
+  </div></header>
+  <main id="main"><slot /></main>
+  <footer><div class="wrap">
+    <span>© {new Date().getFullYear()} Molly Route · {ui.footer.rights}</span>
+    <span>
+      <a href={site.instagram} rel="noopener" target="_blank">Instagram</a> ·
+      <a href={site.facebook} rel="noopener" target="_blank">Facebook</a> ·
+      <a href={site.saatchi} rel="noopener" target="_blank">Saatchi Art</a>
+    </span>
+  </div></footer>
+  <ThemeBulb lang={lang} />
+  {gateHash && (
+    <div id="gate" role="dialog" aria-label="Access">
+      <form id="gateForm" autocomplete="off">
+        <div class="gname">Molly Route</div>
+        <p>{lang === 'uk' ? 'Сайт у розробці. Введіть код, щоб побачити.' : 'Work in progress. Enter the code to view.'}</p>
+        <input id="gateInput" type="password" inputmode="numeric" autocomplete="off" aria-label="code" />
+        <button type="submit" class="btn">{lang === 'uk' ? 'Увійти' : 'Enter'}</button>
+        <div id="gateErr" aria-live="polite"></div>
+      </form>
+    </div>
+    <script is:inline define:vars={{ gateHash }}>
+      (function(){var f=document.getElementById("gateForm"),i=document.getElementById("gateInput"),e=document.getElementById("gateErr");
+      if(i&&document.documentElement.classList.contains("gated"))setTimeout(function(){i.focus()},50);
+      f.addEventListener("submit",async function(ev){ev.preventDefault();
+        var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mollyroute:"+i.value.trim()));
+        var h=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+        if(h===gateHash){try{localStorage.setItem("mr-gate",h)}catch(_){}document.documentElement.classList.remove("gated")}
+        else{e.textContent="✕";i.value="";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")}});})();
+    </script>
+  )}
+</body>
+</html>

@@ -1,0 +1,8 @@
+---
+import { t, url, type Lang } from '../i18n/ui';
+const { lang } = Astro.props as { lang: Lang }; const ui = t(lang);
+---
+<section class="cta"><div class="wrap">
+  <h2>{ui.home.contactTitle}</h2><p>{ui.home.contactText}</p>
+  <a class="btn" href={url(lang, '/contact/')}>{ui.nav.contact}</a>
+</div></section>

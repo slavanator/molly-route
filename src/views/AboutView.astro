@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Cta from '../components/Cta.astro';
+import { Image } from 'astro:assets';
+import portrait from '../assets/site/portrait.jpg';
+import { t, type Lang } from '../i18n/ui';
+const { lang } = Astro.props as { lang: Lang }; const ui = t(lang);
+---
+<Base lang={lang} title={ui.about.title} active="about">
+  <div class="wrap" style="padding-top:clamp(28px,5vw,64px)">
+    <h1 class="page">{ui.about.title}</h1>
+    <div class="about">
+      <Image src={portrait} width={1100} alt={ui.about.portraitAlt} />
+      <div>
+        {ui.about.bio.map(p => <p>{p}</p>)}
+        <p>{ui.about.more}</p>
+        <p style="color:var(--mute);font-size:15px">{ui.about.education}</p>
+        <div class="medium-tag" style="margin-top:24px">{ui.about.medium}</div>
+      </div>
+    </div>
+  </div>
+  <Cta lang={lang} />
+</Base>

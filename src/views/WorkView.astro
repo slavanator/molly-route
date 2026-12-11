@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image, getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { t, url, type Lang } from '../i18n/ui';
+import { site } from '../config';
+const { lang, work } = Astro.props as { lang: Lang; work: any }; const ui = t(lang); const d = work.data;
+const list = (await getCollection('works', w => !w.data.draft)).sort((a, b) => a.id.localeCompare(b.id));
+const i = list.findIndex(w => w.id === work.id);
+const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
+const og = await getImage({ src: d.image, width: 1200, format: 'jpg' });
+const mailto = site.email ? `mailto:${site.email}?subject=${encodeURIComponent(d.title[lang])}` : url(lang, '/contact/');
+const rows: [string, string | undefined][] = [
+  [ui.work.year, d.year?.toString()], [ui.work.medium, d.medium?.[lang]], [ui.work.size, d.size],
+  [ui.work.series, d.series?.[lang]], [ui.work.status, ui.status[d.status as keyof typeof ui.status] || undefined], [ui.work.price, d.price],
+];
+const ld = { '@context': 'https://schema.org', '@type': 'VisualArtwork', name: d.title[lang], artist: { '@type': 'Person', name: 'Molly Route' }, image: new URL(og.src, site.url).href, ...(d.year ? { dateCreated: String(d.year) } : {}), artMedium: d.medium?.en };
+---
+<Base lang={lang} title={d.title[lang]} active="archive" image={og.src}>
+  <div class="wrap">
+    <p style="margin:24px 0 0"><a href={url(lang, '/archive/')}>{ui.work.back}</a></p>
+    <article class="work">
+      <div class="big"><Image src={d.image} width={1400} alt={d.title[lang]} /></div>
+      <div>
+        <h1 class="page" style="font-size:clamp(30px,4vw,48px)">{d.title[lang]}</h1>
+        <dl class="meta">{rows.filter(([, v]) => v).map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+        <a class="btn" href={mailto}>{ui.work.enquire}</a>
+      </div>
+    </article>
+    <div class="pn"><a href={url(lang, `/works/${prev.id}/`)}>{ui.work.prev}</a><a href={url(lang, `/works/${next.id}/`)}>{ui.work.next}</a></div>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</Base>

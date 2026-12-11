@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import { getCollection } from 'astro:content';
+import { t, type Lang } from '../i18n/ui';
+const { lang } = Astro.props as { lang: Lang }; const ui = t(lang);
+const all = (await getCollection('works', w => !w.data.draft)).sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0) || (b.data.added?.getTime() ?? 0) - (a.data.added?.getTime() ?? 0) || a.id.localeCompare(b.id));
+const years = [...new Set(all.map(w => w.data.year).filter(Boolean))].sort((a, b) => b! - a!);
+const series = [...new Set(all.map(w => w.data.series?.[lang]).filter(Boolean))];
+---
+<Base lang={lang} title={ui.archive.title} active="archive">
+  <div class="wrap" style="padding-top:clamp(28px,5vw,64px)">
+    <h1 class="page">{ui.archive.title}</h1>
+    <p>{ui.archive.intro} <small>({all.length} {ui.archive.works})</small></p>
+    {(years.length > 1 || series.length > 0) && (
+      <div class="chips" id="chips">
+        <button class="chip" data-f="" aria-pressed="true">{ui.archive.all}</button>
+        {years.map(y => <button class="chip" data-k="year" data-f={String(y)} aria-pressed="false">{y}</button>)}
+        {series.map(s => <button class="chip" data-k="series" data-f={s} aria-pressed="false">{s}</button>)}
+      </div>
+    )}
+    <div class="grid" id="grid">{all.map(w => <WorkCard work={w} lang={lang} />)}</div>
+  </div>
+  <script>
+    const chips = document.querySelectorAll<HTMLButtonElement>('#chips .chip');
+    const cards = document.querySelectorAll<HTMLElement>('#grid .card');
+    const pre = new URLSearchParams(location.search).get('series');
+    chips.forEach(c => c.addEventListener('click', () => {
+      chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+      const k = c.dataset.k, f = c.dataset.f;
+      cards.forEach(card => { card.style.display = !f || card.dataset[k!] === f ? '' : 'none'; });
+    }));
+    if (pre) chips.forEach(c => { if (c.dataset.f === pre) c.click(); });
+  </script>
+</Base>

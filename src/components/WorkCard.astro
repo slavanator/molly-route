@@ -1,0 +1,12 @@
+---
+import { Image } from 'astro:assets';
+import { t, url, type Lang } from '../i18n/ui';
+const { work, lang } = Astro.props as { work: any; lang: Lang };
+const d = work.data; const ui = t(lang);
+---
+<a class="card" href={url(lang, `/works/${work.id}/`)} data-year={d.year ?? ''} data-status={d.status} data-series={d.series?.[lang] ?? ''}>
+  <div class="ph"><Image src={d.image} width={700} alt={d.title[lang]} loading="lazy" /></div>
+  <div class="cap"><span>{d.title[lang]}{d.year && <small> · {d.year}</small>}</span>
+    {d.status === 'available' || d.status === 'sold' ? <span class={`badge ${d.status}`}>{ui.status[d.status as 'available'|'sold']}</span> : null}
+  </div>
+</a>
