@@ -2,11 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Cta from '../components/Cta.astro';
 import { exhibitions, mapCountry } from '../data/exhibitions';
+import { mergeCrimea } from '../data/geo';
 import { t, type Lang } from '../i18n/ui';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import world from 'world-atlas/countries-110m.json';
 import isoCountries from 'i18n-iso-countries';
+import polylabel from 'polylabel';
 import ukNames from 'i18n-iso-countries/langs/uk.json';
 import '@fontsource/caveat/cyrillic-600.css';
 import '@fontsource/caveat/latin-600.css';
@@ -18,18 +20,8 @@ const kinds = ['solo', 'group', 'residency'] as const;
 // --- карта строится при сборке: готовый SVG, без внешних сервисов ---
 const W = 1000, H = 520;
 const countries = (feature(world as any, (world as any).objects.countries) as any).features.filter((f: any) => f.properties.name !== 'Antarctica');
-// Крым — украинский: в данных он числится частью России, переносим его полигон к Украине
-{
-  const ru = countries.find((f: any) => f.properties.name === 'Russia');
-  const ua = countries.find((f: any) => f.properties.name === 'Ukraine');
-  if (ru && ua && ru.geometry.type === 'MultiPolygon') {
-    const inCrimea = (poly: any) => poly[0].every((p: number[]) => p[0] > 32 && p[0] < 37.5 && p[1] > 44 && p[1] < 46.5);
-    const crimea = ru.geometry.coordinates.filter(inCrimea);
-    ru.geometry.coordinates = ru.geometry.coordinates.filter((c: any) => !inCrimea(c));
-    const base = ua.geometry.type === 'Polygon' ? [ua.geometry.coordinates] : ua.geometry.coordinates;
-    ua.geometry = { type: 'MultiPolygon', coordinates: [...base, ...crimea] };
-  }
-}
+// Крым — украинский и склеен с материком (см. data/geo.ts)
+mergeCrimea(countries);
 // Франция: оставляем материк, без Гвианы и заморских территорий
 const fr = countries.find((f: any) => f.properties.name === 'France');
 if (fr && fr.geometry.type === 'MultiPolygon') fr.geometry.coordinates = fr.geometry.coordinates.filter((poly: any) => poly[0][0][0] > -20);
@@ -47,40 +39,54 @@ for (const e of exhibitions) {
 }
 const cities = [...byCity.values()];
 const count = (k: string) => exhibitions.filter(e => e.kind === k).length;
-// Рамка карты — европейская часть, где была активность
-const xs = cities.map(c => c.x), ys = cities.map(c => c.y);
-const pad = 34;
-const bx0 = Math.min(...xs) - pad, bx1 = Math.max(...xs) + 20, by0 = Math.min(...ys) - pad * .8, by1 = Math.max(...ys) + pad * .8;
-const vw = Math.max(bx1 - bx0, (by1 - by0) * W / H), vh = vw * H / W;
-const east = cities.reduce((a: any, c: any) => (c.x > a.x ? c : a), cities[0]);
-const view = { x: (bx0 + bx1) / 2 - vw / 2, y: (by0 + by1) / 2 - vh / 2, w: vw, h: vh };
+// Рамка карты — фиксированная европейская зона (Португалия … восток Украины/Крым, Финляндия … Турция).
+// Крым целиком в кадре и целиком украинский; Россия видна лишь узкой полосой у края кадра, без искусственных линий обрезки.
+const edge: number[][] = [];
+for (let lon = -10.5; lon <= 41.6; lon += 2) { edge.push(projection([lon, 35.6])!, projection([lon, 69.2])!); }
+for (let lat = 35.6; lat <= 69.2; lat += 2) { edge.push(projection([-10.5, lat])!, projection([41.6, lat])!); }
+const ex = edge.map(p => p[0]), ey = edge.map(p => p[1]);
+const vx0 = Math.min(...ex), vx1 = Math.max(...ex), vy0 = Math.min(...ey), vy1 = Math.max(...ey);
+const view = { x: vx0, y: vy0, w: vx1 - vx0, h: vy1 - vy0 };
 
-// Россию показываем лишь небольшой частью у границы — обрезаем рамкой
-const ruRect = { x: view.x - 5, y: east.y - 50, w: east.x + 4 - (view.x - 5), h: view.h + 200 };
-
-// Подписи стран от руки: на языке страницы
-const enFix: Record<string, string> = { 'Bosnia and Herz.': 'Bosnia & Herzegovina', 'Macedonia': 'North Macedonia', 'N. Cyprus': '', 'Kosovo': 'Kosovo', 'Czechia': 'Czechia' };
-const ukFix: Record<string, string> = { Kosovo: 'Косово', 'N. Cyprus': '', Somaliland: '' };
-const labels = countries.filter((f: any) => f.properties.name !== 'Russia').flatMap((f: any, idx: number) => {
+// Подписи стран — международные коды (UA, DE, …), по центру страны (полюс недоступности), мельче для маленьких стран, без наложений
+const codeFix: Record<string, string> = { Kosovo: 'XK', 'N. Cyprus': '', Somaliland: '' };
+const minFs: Record<string, number> = { Slovenia: 1.4, Luxembourg: 1.5, Belgium: 1.8, Netherlands: 1.8 };
+const nudge: Record<string, [number, number]> = { Ukraine: [0, 4] };
+const cand: any[] = [];
+for (const f of countries) {
   const en0: string = f.properties.name;
-  const visited = visitedNames.has(en0);
-  const g = f.geometry;
-  const polys = g.type === 'MultiPolygon' ? g.coordinates.map((c: any) => ({ type: 'Polygon', coordinates: c })) : [g];
-  let best: any = polys[0], bestA = -1;
-  for (const pl of polys) { const a = path.area({ type: 'Feature', geometry: pl } as any); if (a > bestA) { bestA = a; best = pl; } }
-  const [cx, cy] = path.centroid({ type: 'Feature', geometry: best } as any);
-  if (!isFinite(cx) || cx < view.x + 6 || cx > view.x + view.w - 6 || cy < view.y + 4 || cy > view.y + view.h - 4) return [];
-  if (!visited && bestA < 40) return [];
+  if (en0 === 'Russia') continue;
   const a2 = f.id ? isoCountries.numericToAlpha2(String(f.id).padStart(3, '0')) : undefined;
-  let text = lang === 'uk' ? (ukFix[en0] ?? (a2 ? isoCountries.getName(a2, 'uk', { select: 'alias' } as any) || isoCountries.getName(a2, 'uk') : en0)) : (enFix[en0] ?? en0);
-  if (!text) return [];
-  const fs = Math.min(visited ? 6.4 : 5, Math.sqrt(bestA) * 1.25 / (text.length * 0.42));
-  if (fs < 2.9 && !visited) return [];
-  const rot = ((idx * 37) % 7 - 3) * 0.9;
-  const nudge: Record<string, [number, number]> = { Ukraine: [-1, 5], Austria: [13, 9], France: [-3, 5], Poland: [3, -5], Germany: [-5, -6], Finland: [0, -4] };
+  const text = (codeFix[en0] ?? a2 ?? '').toUpperCase();
+  if (!text) continue;
+  const g = f.geometry;
+  const polys: any[] = g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates];
+  let best: any = polys[0], bestA = -1;
+  for (const pl of polys) { const ar = path.area({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: pl } } as any); if (ar > bestA) { bestA = ar; best = pl; } }
+  const rings = best.map((r: number[][]) => r.map(c => projection(c as [number, number]) as number[]));
+  const pl: any = polylabel(rings, 0.3);
   const [dx, dy] = nudge[en0] ?? [0, 0];
-  return [{ x: +(cx + dx).toFixed(1), y: +(cy + dy).toFixed(1), text, visited, rot, fs: +Math.max(fs, visited ? 3.6 : 2.9).toFixed(2) }];
-});
+  const x = pl[0] + dx, y = pl[1] + dy;
+  if (!isFinite(x) || x < view.x + 3 || x > view.x + view.w - 3 || y < view.y + 3 || y > view.y + view.h - 3) continue;
+  cand.push({ text, visited: visitedNames.has(en0), x, y, dist: pl.distance as number, min: minFs[en0] ?? (visitedNames.has(en0) ? 3.4 : 1.9), en0 });
+}
+cand.sort((p, q) => Number(q.visited) - Number(p.visited) || q.dist - p.dist);
+const placed: { x: number; y: number; w: number; h: number }[] = [];
+const labels: any[] = [];
+const hit = (b: any) => placed.some(p => Math.abs(p.x - b.x) < (p.w + b.w) / 2 && Math.abs(p.y - b.y) < (p.h + b.h) / 2);
+for (const c of cand) {
+  let fs = Math.min(c.visited ? 5.6 : 4.4, (c.dist * 2 * 0.95) / (c.text.length * 0.74));
+  fs = Math.max(fs, c.min);
+  let ok = false, b: any;
+  for (; fs >= c.min - 0.001; fs *= 0.88) {
+    b = { x: c.x, y: c.y, w: fs * 0.74 * c.text.length, h: fs * 0.9 };
+    if (!hit(b)) { ok = true; break; }
+  }
+  if (!ok && c.en0 === 'Slovenia') { fs = c.min; b = { x: c.x, y: c.y, w: fs * 0.74 * c.text.length, h: fs * 0.9 }; ok = true; }
+  if (!ok) continue;
+  placed.push(b);
+  labels.push({ x: +c.x.toFixed(1), y: +c.y.toFixed(1), text: c.text, visited: c.visited, rot: 0, fs: +fs.toFixed(2) });
+}
 ---
 <Base lang={lang} title={ui.route.title} active="route">
   <div class="wrap" style="padding-top:clamp(28px,5vw,64px)">
@@ -99,20 +105,13 @@ const labels = countries.filter((f: any) => f.properties.name !== 'Russia').flat
     </div>
 
     <div class="worldmap" id="worldmap" data-cities={JSON.stringify(cities)} data-w={W} data-h={H} data-view={JSON.stringify(view)}>
-      <svg id="mapsvg" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="img" aria-label={ui.route.mapNote}>
+      <svg id="mapsvg" style={`aspect-ratio:${view.w.toFixed(1)}/${view.h.toFixed(1)}`} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="img" aria-label={ui.route.mapNote}>
         <defs>
-          <clipPath id="ruclip"><rect x={ruRect.x} y={ruRect.y} width={ruRect.w} height={ruRect.h} /></clipPath>
-          <!-- «дрожание руки»: лёгкое искажение линий, как у гелевой ручки -->
-          <filter id="pen1" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter>
-          <filter id="pen2" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.9"/></filter>
-          <pattern id="hatch" width="1.7" height="1.7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="1.7" style="stroke:var(--ink)" stroke-width="0.5"/></pattern>
-          <pattern id="hatch2" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-52)"><line x1="0" y1="0" x2="0" y2="2.4" style="stroke:var(--ink)" stroke-width="0.32"/></pattern>
-          <pattern id="stipple" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".28" style="fill:var(--ink)"/><circle cx="3" cy="3" r=".22" style="fill:var(--ink)"/></pattern>
         </defs>
-        <g class="land" filter="url(#pen1)">{shapes.map((s: any) => <path d={s.d} class={s.visited ? 'v' : ''} clip-path={s.name === 'Russia' ? 'url(#ruclip)' : undefined} />)}</g>
-        <g class="land2" filter="url(#pen2)">{shapes.map((s: any) => <path d={s.d} class={s.visited ? 'v' : ''} clip-path={s.name === 'Russia' ? 'url(#ruclip)' : undefined} />)}</g>
-        <g class="names" filter="url(#pen1)">{labels.map((l: any) => <text x={l.x} y={l.y} class={l.visited ? 'v' : ''} style={`font-size:${l.fs}px`} transform={`rotate(${l.rot} ${l.x} ${l.y})`} text-anchor="middle">{l.text}</text>)}</g>
-        <g id="dots" filter="url(#pen1)"></g>
+        <g class="land">{shapes.map((s: any) => <path d={s.d} class={s.visited ? 'v' : ''} />)}</g>
+        <g class="land2">{shapes.map((s: any) => <path d={s.d} class={s.visited ? 'v' : ''} />)}</g>
+        <g class="names">{labels.map((l: any) => <text x={l.x} y={l.y} class={l.visited ? 'v' : ''} style={`font-size:${l.fs}px`} transform={`rotate(${l.rot} ${l.x} ${l.y})`} text-anchor="middle">{l.text}</text>)}</g>
+        <g id="dots"></g>
       </svg>
       <div class="tip" id="tip" hidden></div>
     </div>
@@ -151,20 +150,21 @@ const labels = countries.filter((f: any) => f.properties.name !== 'Russia').flat
         const items = c.items.filter((i: any) => !kind || i.kind === kind);
         if (!items.length) return;
         const resOnly = items.every((i: any) => i.kind === 'residency');
-        const r = (7.5 + Math.min(items.length, 14) * .5) * k;
+        const r = (5 + Math.min(items.length, 14) * .36) * k;
         const g = document.createElementNS(NS, 'g');
         const top = items.some((i: any) => i.kind === 'solo') ? 'solo' : items.some((i: any) => i.kind === 'group') ? 'group' : 'residency';
         g.setAttribute('class', 'dot k-' + top + (resOnly ? ' res' : ''));
         g.setAttribute('tabindex', '0');
         g.setAttribute('role', 'button');
         g.setAttribute('aria-label', `${c.city[lang]}: ${items.length}`);
+        const ring = document.createElementNS(NS, 'circle');
+        ring.setAttribute('cx', c.x); ring.setAttribute('cy', c.y); ring.setAttribute('r', String(r * 2.3)); ring.setAttribute('class', 'ring');
         const halo = document.createElementNS(NS, 'circle');
-        halo.setAttribute('cx', c.x); halo.setAttribute('cy', c.y); halo.setAttribute('r', String(r * 1.9)); halo.setAttribute('class', 'halo');
+        halo.setAttribute('cx', c.x); halo.setAttribute('cy', c.y); halo.setAttribute('r', String(r * 1.55)); halo.setAttribute('class', 'halo');
         const shape = resOnly ? document.createElementNS(NS, 'rect') : document.createElementNS(NS, 'circle');
-        if (resOnly) { shape.setAttribute('x', String(c.x - r)); shape.setAttribute('y', String(c.y - r)); shape.setAttribute('width', String(r * 2)); shape.setAttribute('height', String(r * 2)); shape.setAttribute('transform', `rotate(45 ${c.x} ${c.y})`); }
+        if (resOnly) { const q = r * .82; shape.setAttribute('x', String(c.x - q)); shape.setAttribute('y', String(c.y - q)); shape.setAttribute('width', String(q * 2)); shape.setAttribute('height', String(q * 2)); shape.setAttribute('rx', String(q * .28)); shape.setAttribute('transform', `rotate(45 ${c.x} ${c.y})`); }
         else { shape.setAttribute('cx', c.x); shape.setAttribute('cy', c.y); shape.setAttribute('r', String(r)); }
-        
-        g.append(halo, shape);
+        g.append(ring, halo, shape);
         const show = () => {
           items.sort((a: any, b: any) => b.year - a.year);
           tip.innerHTML = `<b>${c.city[lang]}, ${c.country[lang]}</b>` + items.map((i: any) => `<div><span>${i.year}</span> «${i.title}»${i.venue ? ' — ' + i.venue : ''} <em>${kindLabel[i.kind]}</em></div>`).join('');

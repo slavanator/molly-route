@@ -5,6 +5,8 @@ import Cta from '../components/Cta.astro';
 import { getCollection } from 'astro:content';
 import { book } from '../config';
 import { series, projects } from '../data/series';
+import RouteBackdrop from '../components/RouteBackdrop.astro';
+import { exhibitions } from '../data/exhibitions';
 import { Image } from 'astro:assets';
 import cover from '../assets/book/cover.png';
 import portrait from '../assets/site/portrait.jpg';
@@ -71,9 +73,18 @@ const latest = all.filter(w => w.data.featured).slice(0, 8);
         ))}
       </div>
     </section>
-    <section class="block">
-      <div class="sec-head"><h2>{ui.home.routeTitle}</h2><a class="more" href={url(lang, '/route/')}>{ui.home.routeLink} →</a></div>
-      <p style="max-width:36em">{ui.home.routeText}</p>
+    <section class="block route-teaser">
+      <RouteBackdrop />
+      <a class="rt-hit" href={url(lang, '/route/')} aria-label={ui.home.routeTitle} tabindex="-1"></a>
+      <div class="rt-body">
+        <div class="sec-head"><h2>{ui.home.routeTitle}</h2><a class="more" href={url(lang, '/route/')}>{ui.home.routeLink} →</a></div>
+        <p style="max-width:36em">{ui.home.routeText}</p>
+        <div class="rt-stats">
+          {(['solo', 'group', 'residency'] as const).map(k => (
+            <div><b>{exhibitions.filter(e => e.kind === k).length}</b><span>{ui.route[k]}</span></div>
+          ))}
+        </div>
+      </div>
     </section>
   </div>
   <Cta lang={lang} />

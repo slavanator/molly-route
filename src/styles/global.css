@@ -244,3 +244,78 @@ html.gated #gate{display:grid;position:fixed;inset:0;z-index:1000;place-items:ce
 #gateErr{height:18px;color:var(--ink)}
 #gate form.shake{animation:gshake .35s}
 @keyframes gshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* компактная плашка с книгой (вдвое меньше) */
+.book,:root[data-theme=shop] .book{padding:clamp(8px,1.2vw,14px) clamp(14px,2vw,22px);margin-bottom:clamp(12px,2vw,20px);gap:clamp(12px,2vw,28px)}
+:root[data-theme=shop] .book{border-radius:16px}
+.book-3d{width:clamp(55px,7vw,85px);margin:calc(-1 * clamp(8px,1.2vw,14px)) 0}
+.book-3d img{filter:drop-shadow(7px 9px 7px rgba(0,0,0,.26))}
+.book-info{gap:3px}
+.book h2{font-size:clamp(17px,1.6vw,21px);margin:2px 0 2px}
+.book p{font-size:clamp(13px,1.1vw,15px);line-height:1.35}
+.book .kicker{font-size:10px}
+.book-info .btn{margin-top:4px;padding:8px 18px;font-size:11px}
+@media(max-width:560px){.book-3d{width:52px;margin:0}}
+:root .book .book-info .btn{padding:8px 18px;font-size:11px;letter-spacing:.1em}
+
+/* Маршрут на главной: слабая пунктирная карта + цифры поверх */
+.route-teaser{position:relative;overflow:hidden;isolation:isolate}
+.route-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;color:var(--ink);opacity:.22;-webkit-mask-image:radial-gradient(ellipse 85% 85% at 55% 50%,#000 35%,transparent 100%);mask-image:radial-gradient(ellipse 85% 85% at 55% 50%,#000 35%,transparent 100%)}
+.route-bg path{stroke-width:.7;stroke-dasharray:1.6 3.2;vector-effect:non-scaling-stroke}
+.route-bg path{stroke-width:1}
+.route-bg path.v{stroke-dasharray:2.4 2.8;opacity:1}
+.route-bg g:first-child path:not(.v){opacity:.55}
+.route-bg circle{opacity:.7}
+.rt-body{position:relative;padding:clamp(6px,2vw,24px) 0 clamp(10px,3vw,34px)}
+.rt-stats{display:flex;flex-wrap:wrap;gap:clamp(22px,5vw,64px);margin-top:clamp(14px,3vw,30px)}
+.rt-stats b{display:block;font-size:clamp(44px,7vw,84px);line-height:1;font-weight:800;letter-spacing:-.03em}
+.rt-stats span{display:block;margin-top:6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.rt-body{min-height:clamp(210px,26vw,270px)}
+
+/* телефон: плитки коллекций — название слева, крупные миниатюры справа */
+@media(max-width:620px){
+  .micro{grid-template-columns:1fr;gap:10px}
+  .mtile{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name thumbs" "count thumbs";align-items:center;column-gap:12px;row-gap:2px;padding:12px 14px}
+  .mtile .mname{grid-area:name;align-self:end;font-size:17px}
+  .mtile .mcount{grid-area:count;align-self:start}
+  .mtile .mthumbs{grid-area:thumbs;margin:0;gap:8px;justify-self:end;min-height:0}
+  .mtile .mthumbs .mt{width:clamp(56px,17vw,72px);height:clamp(56px,17vw,72px);border-radius:12px}
+  .mtile .paw{width:clamp(56px,17vw,72px);height:clamp(56px,17vw,72px)}
+}
+
+/* вся область «Маршрут» (точки, цифры, карта) кликабельна */
+.rt-hit{position:absolute;inset:0;z-index:1;cursor:pointer}
+.rt-body{z-index:2;pointer-events:none}
+.rt-body a{pointer-events:auto}
+.route-bg{transition:opacity .25s}
+.route-teaser:hover .route-bg{opacity:.4}
+.route-teaser:hover .rt-stats b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+
+/* ====== карта маршрута: серая, тонкая, изысканная ====== */
+.worldmap{border:1px solid var(--line2);background:var(--map)}
+.worldmap .land path,.worldmap .land2 path{fill:color-mix(in srgb,var(--ink) 8%,var(--map));stroke:var(--map);stroke-width:.9px;opacity:1}
+.worldmap .land2{display:none}
+.worldmap .land path.v{fill:color-mix(in srgb,var(--ink) 19%,var(--map));stroke:var(--map);stroke-width:.9px}
+.worldmap .names text{font-family:var(--font);font-weight:600;letter-spacing:.14em;fill:color-mix(in srgb,var(--ink) 46%,var(--map));opacity:1;stroke:none;font-size:inherit}
+.worldmap .names text.v{fill:color-mix(in srgb,var(--ink) 72%,var(--map))}
+.worldmap .dot{outline:none}
+.worldmap .dot .ring{fill:none;stroke-width:1px;vector-effect:non-scaling-stroke;opacity:.0;transition:opacity .25s,transform .25s;transform-box:fill-box;transform-origin:center}
+.worldmap .dot .halo{opacity:.2;transition:opacity .25s}
+.worldmap .dot:hover .ring,.worldmap .dot:focus .ring{opacity:.55}
+.worldmap .dot:hover .halo,.worldmap .dot:focus .halo{opacity:.32}
+.worldmap .dot.k-solo .halo{fill:var(--c-solo)}.worldmap .dot.k-group .halo{fill:var(--c-group)}.worldmap .dot.k-residency .halo{fill:var(--c-res)}
+.worldmap .dot.k-solo .ring{stroke:var(--c-solo)}.worldmap .dot.k-group .ring{stroke:var(--c-group)}.worldmap .dot.k-residency .ring{stroke:var(--c-res)}
+.worldmap .dot circle:not(.halo):not(.ring){stroke:var(--map);stroke-width:1.6px;vector-effect:non-scaling-stroke}
+.worldmap .dot rect{stroke:var(--map);stroke-width:1.6px;vector-effect:non-scaling-stroke}
+.legend .lg{box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent)}
+.worldmap{overflow:visible}
+.worldmap svg{border-radius:inherit}
+
+/* карта — не шире европейской зоны */
+.worldmap{max-width:880px;margin-left:auto;margin-right:auto}
+.legend{max-width:880px;margin-left:auto;margin-right:auto}
+.worldmap svg{aspect-ratio:auto}
+
+
+
+.worldmap .names text{dominant-baseline:central}
