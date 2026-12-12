@@ -328,5 +328,5 @@ html.gated #gate{display:grid;position:fixed;inset:0;z-index:1000;place-items:ce
 .cta .swift{opacity:0;transform:translate(160px,50px) rotate(14deg);transition:transform 1.6s cubic-bezier(.16,.8,.24,1),opacity .9s ease}
 .cta .swift.in{opacity:1;transform:translate(0,0)}
 :root[data-theme=gel] .cta .swift-wrap img{filter:invert(1);mix-blend-mode:screen}
-@media (max-width:640px){.cta .swift-wrap{width:215px;bottom:-16px;right:-8px}.cta .wrap{padding-right:140px}}
+@media (max-width:640px){.cta .swift-wrap{position:relative;right:auto;bottom:auto;width:min(250px,68%);margin:-34px 0 -6px auto}}
 @media (prefers-reduced-motion:reduce){.cta .swift{transition:none;transform:none;opacity:1}}
