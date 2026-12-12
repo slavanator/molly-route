@@ -319,3 +319,14 @@ html.gated #gate{display:grid;position:fixed;inset:0;z-index:1000;place-items:ce
 
 
 .worldmap .names text{dominant-baseline:central}
+
+/* Серпокрилець в блоці «Цікавить робота» */
+.cta{position:relative;overflow:visible}
+.cta .wrap{position:relative}
+.cta .swift-wrap{position:absolute;right:clamp(8px,2.2vw,36px);bottom:calc(-1 * clamp(24px,5vw,60px));width:clamp(225px,39vw,495px);aspect-ratio:700/738;pointer-events:none}
+.cta .swift-wrap img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}
+.cta .swift{opacity:0;transform:translate(160px,50px) rotate(14deg);transition:transform 1.6s cubic-bezier(.16,.8,.24,1),opacity .9s ease}
+.cta .swift.in{opacity:1;transform:translate(0,0)}
+:root[data-theme=gel] .cta .swift-wrap img{filter:invert(1);mix-blend-mode:screen}
+@media (max-width:640px){.cta .swift-wrap{width:215px;bottom:-16px;right:-8px}.cta .wrap{padding-right:140px}}
+@media (prefers-reduced-motion:reduce){.cta .swift{transition:none;transform:none;opacity:1}}

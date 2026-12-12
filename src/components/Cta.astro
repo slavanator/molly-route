@@ -1,8 +1,21 @@
 ---
 import { t, url, type Lang } from '../i18n/ui';
 const { lang } = Astro.props as { lang: Lang }; const ui = t(lang);
+const b = import.meta.env.BASE_URL.replace(/\/$/, '');
+const swift = `${b}/swift.webp`, fixed = `${b}/swift-fixed.webp`;
 ---
 <section class="cta"><div class="wrap">
   <h2>{ui.home.contactTitle}</h2><p>{ui.home.contactText}</p>
   <a class="btn" href={url(lang, '/contact/')}>{ui.nav.contact}</a>
+  <div class="swift-wrap" aria-hidden="true">
+    <img class="swift-fixed" src={fixed} alt="" width="700" height="738" loading="lazy" />
+    <img class="swift" src={swift} alt="" width="700" height="738" loading="lazy" />
+  </div>
 </div></section>
+<script>
+  const el = document.querySelector('.cta .swift');
+  if (el) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect(); } }), { threshold: .25 });
+    io.observe(el);
+  }
+</script>
