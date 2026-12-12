@@ -52,11 +52,11 @@ const nav = [['archive', '/archive/'], ['route', '/route/'], ['about', '/about/'
     <a class="brand" href={url(lang, '/')}><Image src={logo} width={92} height={92} alt="" /> Molly Route</a>
     <nav class="main" aria-label="Main">
       {nav.map(([k, p]) => <a href={url(lang, p)} aria-current={active === k ? 'page' : undefined}>{ui.nav[k]}</a>)}
-      <span class="lang" aria-label="Language">
-        <a href={switchPath('uk', pathname)} hreflang="uk" aria-current={lang === 'uk' ? 'true' : undefined}>UA</a><i aria-hidden="true">/</i>
-        <a href={switchPath('en', pathname)} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
-      </span>
     </nav>
+    <span class="lang" aria-label="Language">
+      <a href={switchPath('uk', pathname)} hreflang="uk" aria-current={lang === 'uk' ? 'true' : undefined}>UA</a><i aria-hidden="true">/</i>
+      <a href={switchPath('en', pathname)} hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+    </span>
   </div></header>
   <main id="main"><slot /></main>
   <footer><div class="wrap">

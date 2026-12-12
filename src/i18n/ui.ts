@@ -4,13 +4,13 @@ export const langs: Lang[] = ['uk', 'en'];
 export const ui = {
   uk: {
     tagline: 'Основний матеріал — чорна гелева ручка',
-    nav: { archive: 'Архів', route: 'Маршрут', about: 'Про мене', contact: 'Контакти' },
+    nav: { archive: 'Малюнки', route: 'Маршрут', about: 'Про мене', contact: 'Контакти' },
     home: {
       heroKicker: 'Київ · графіка · з 2014',
       heroTitle: 'Малюю чорною гелевою ручкою.',
       heroText: 'Птахи, листя, речі й кімнати — лінія за лінією. Каталог росте разом зі студією.',
       latest: 'Свіже зі студії',
-      allWorks: 'Увесь архів',
+      allWorks: 'Усі малюнки',
       collections: 'Колекції',
       collectionsText: 'Серії рисунків і проєкти з виставок.',
       works: 'робіт',
@@ -26,8 +26,8 @@ export const ui = {
       contactTitle: 'Цікавить робота, співпраця чи виставка?',
       contactText: 'Напишіть — відповім сама.',
     },
-    archive: { title: 'Архів', intro: 'Усі роботи студії. Додаються регулярно.', all: 'Усі', works: 'робіт' },
-    work: { back: '← Архів', year: 'Рік', medium: 'Техніка', size: 'Розмір', series: 'Серія', status: 'Статус', price: 'Ціна', enquire: 'Запитати про роботу', prev: '← Попередня', next: 'Наступна →' },
+    archive: { title: 'Малюнки', intro: 'Усі роботи студії. Додаються регулярно.', all: 'Усі', works: 'робіт' },
+    work: { back: '← Малюнки', year: 'Рік', medium: 'Техніка', size: 'Розмір', series: 'Серія', status: 'Статус', price: 'Ціна', enquire: 'Запитати про роботу', prev: '← Попередня', next: 'Наступна →' },
     status: { available: 'Доступна', sold: 'Продана', collection: 'У колекції', nfs: 'Не продається', unknown: '' },
     route: { title: 'Маршрут', intro: 'Виставки, резиденції й студії — карта шляху Molly Route.', solo: 'Персональні виставки', group: 'Групові виставки', residency: 'Резиденції', mapNote: 'Карта світу: місця виставок і резиденцій.', countries: 'країн', cities: 'міст', events: 'подій', all: 'Усі', world: 'Світ', europe: 'Європа', legendEx: 'виставки', legendRes: 'резиденції / студії', visited: 'країни, де була' },
     about: {
@@ -49,13 +49,13 @@ export const ui = {
   },
   en: {
     tagline: 'Primary medium — black gel pen',
-    nav: { archive: 'Archive', route: 'Route', about: 'About', contact: 'Contact' },
+    nav: { archive: 'Drawings', route: 'Route', about: 'About', contact: 'Contact' },
     home: {
       heroKicker: 'Kyiv · drawing · since 2014',
       heroTitle: 'I draw with a black gel pen.',
       heroText: 'Birds, leaves, objects and rooms — line by line. The catalog grows with the studio.',
       latest: 'Fresh from the studio',
-      allWorks: 'Full archive',
+      allWorks: 'All drawings',
       collections: 'Collections',
       collectionsText: 'Drawing series and exhibition projects.',
       works: 'works',
@@ -71,8 +71,8 @@ export const ui = {
       contactTitle: 'Interested in a work, a collaboration or an exhibition?',
       contactText: 'Write to me — I answer myself.',
     },
-    archive: { title: 'Archive', intro: 'Every work from the studio. New pieces are added regularly.', all: 'All', works: 'works' },
-    work: { back: '← Archive', year: 'Year', medium: 'Medium', size: 'Size', series: 'Series', status: 'Status', price: 'Price', enquire: 'Enquire about this work', prev: '← Previous', next: 'Next →' },
+    archive: { title: 'Drawings', intro: 'Every work from the studio. New pieces are added regularly.', all: 'All', works: 'works' },
+    work: { back: '← Drawings', year: 'Year', medium: 'Medium', size: 'Size', series: 'Series', status: 'Status', price: 'Price', enquire: 'Enquire about this work', prev: '← Previous', next: 'Next →' },
     status: { available: 'Available', sold: 'Sold', collection: 'In a collection', nfs: 'Not for sale', unknown: '' },
     route: { title: 'Route', intro: 'Exhibitions, residencies and studios — the map of Molly Route’s path.', solo: 'Solo exhibitions', group: 'Group exhibitions', residency: 'Residencies', mapNote: 'World map: exhibition and residency locations.', countries: 'countries', cities: 'cities', events: 'events', all: 'All', world: 'World', europe: 'Europe', legendEx: 'exhibitions', legendRes: 'residencies / studios', visited: 'countries visited' },
     about: {

@@ -49,6 +49,7 @@ const latest = all.filter(w => w.data.featured).slice(0, 8);
         <p>{book.author} · {ui.home.bookText}</p>
         <a class="btn" href={book.url} target="_blank" rel="noopener">{ui.home.bookBuy} ↗</a>
       </div>
+      <div class="book-poem" aria-hidden="true"><p>У мене для тебе<br>в цьому місті<br>спустошеному<br>є дві кілотонни звуку<br>і старі оголошення<br>про продаж квартир,<br><em>переліт у вирій</em>.<br>Я стою.<br>Перехрестями обмежую<br>інший вимір.</p></div>
     </section>
     <section class="block">
       <div class="sec-head"><h2>{ui.home.latest}</h2><a class="more" href={url(lang, '/archive/')}>{ui.home.allWorks} →</a></div>
