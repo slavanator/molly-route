@@ -3,7 +3,7 @@
 export const site = {
   name: 'Molly Route',
   url: 'https://mollyroute.com',
-  email: '', // TODO: спросить у Молли (публичный email)
+  email: 'mollyroute@gmail.com',
   instagram: 'https://www.instagram.com/molly_route/',
   saatchi: 'https://www.saatchiart.com/en-fi/mollyroute',
   facebook: 'https://www.facebook.com/MOLLY-ROUTE-1583430385243529',
